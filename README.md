@@ -1,75 +1,106 @@
 # UH Sugar Land Student Center — CIS 2336 (Fall 2026)
 
-**Developer:** Ammar Khan  
-**Phase:** 2 — Front-end implementation  
-**Project type:** Academic prototype for a proposed UH Sugar Land Student Center (not an official university site)
+**Developer:** Ammar Khan — aukhan6@cougarnet.uh.edu  
+**Phase:** 3 — Backend implementation, integrated with the Phase 2 frontend  
+**Project type:** Academic prototype, not an official UH booking service
 
-## Run the front end
+## Setup and run
 
-The Phase 2 site uses only HTML, CSS, and JavaScript, so no `npm install` is required yet.
+Prerequisites: Node.js 18 or newer, npm, and internet access for the initial dependency install and remotely hosted campus media.
 
-1. Open the `CIS2336-FA26-project-AmmarKhan` project folder in Visual Studio Code.
-2. Use the **Live Server** extension on `frontend/index.html`; or, from the project root, run:
+1. Open the existing project folder in VS Code.
+2. In the terminal, from the project root:
+
    ```bash
-   python3 -m http.server 5500 --directory frontend
+   cd backend
+   npm install
+   npm start
    ```
-3. Open **http://localhost:5500** in a browser. The website's six pages are linked in the navigation and footer.
-4. Internet access is necessary for the remotely hosted UH images and YouTube video.
 
-## File structure
+3. Open http://localhost:3000 in your browser. Express serves all six existing frontend pages as well as the booking endpoints. Do not use Live Server or GitHub Pages for the integrated booking system: those are static hosts and cannot run the Express backend.
+4. Press Ctrl+C in the terminal to stop the server. Restart with `npm start` to reset all reservations and result records. Use sample information rather than real personal data.
+
+## Project structure
 
 ```text
-CIS2336-FA26-project-AmmarKhan/
-├── .gitignore
-├── README.md
-├── frontend/
-│   ├── index.html           # Home, campus image, CTA and Developer Contact overview
-│   ├── faq.html             # Five collapsible FAQs
-│   ├── roombooking.html     # Five-room booking form
-│   ├── about.html           # Mission, proposed spaces, campus video and hours/location
-│   ├── contact.html         # Developer Contact and support
-│   ├── reference.html       # Source credits and AI prompts
-│   ├── styles.css           # Shared responsive design based on Phase 1
-│   ├── script.js            # JavaScript-generated navigation, menu, FAQ behavior
-│   ├── booking.js           # Form validation and demo availability logic
-│   └── assets/
-│       └── favicon.svg      # Original simple project favicon
-└── backend/
-    └── app.js               # Professor's placeholder; implement in Phase 3
+frontend/
+  index.html, faq.html, roombooking.html, about.html, contact.html, reference.html
+  styles.css, script.js, booking.js, assets/
+backend/
+  app.js                         # Express setup, parsers, static frontend
+  package.json                   # Dependencies and commands
+  controllers/bookingController.js # Availability, submission, result rendering
+  routes/bookingRoutes.js         # GET and POST routes
+  middleware/bookingValidation.js # Form validation and availability middleware
+  data/reservations.js            # In-memory JavaScript object and overlap logic
+  views/confirmation.html         # Accepted booking view
+  views/decline.html              # Rejected booking view
+  test/booking.test.js            # Unit/controller tests
+  test/http.integration.cjs       # Express HTTP integration test
+README.md
+.gitignore
 ```
 
-## How the features work
+`npm install` generates `backend/package-lock.json`; commit that file along with the source code. Do not commit `node_modules`.
 
-- **Home:** A UH-red header, embedded external campus photo, booking link, developer information, and footer links.
-- **Navigation:** `script.js` creates page links dynamically, marks the active page, and toggles the responsive mobile menu using `aria-expanded`.
-- **FAQ:** Exactly five keyboard-accessible expandable questions use native HTML `<details>`. JavaScript closes other answers when one is expanded.
-- **Booking:** Five selectable room options. The form checks name, email, room, date (today through 90 days ahead), start time, duration (30–120 minutes), purpose, and the demo's 8 AM–8 PM time window.
-- **Availability:** `booking.js` checks whether a requested interval overlaps sample reservations **for that particular room and date**. Requests can be accepted or declined in the browser tab only. There is no server call, persistent storage, or real reservation in Phase 2.
-- **Multimedia:** Externally hosted images and an embedded UH Sugar Land campus video, credited on `reference.html`.
-- **Responsive/accessibility:** Mobile menu, layouts for small screens, associated form labels, status messages, keyboard focus styles, semantic landmarks and alt text.
+## Frontend features
 
-## Try the booking form
+The Phase 2 design, responsive CSS, JavaScript-generated navigation, mobile menu, five collapsible FAQs, six pages, developer contact, embedded campus media, and reference page are retained. The five-room booking form validates inputs on the client and requests availability from the backend. All server-side rules are checked again on submission.
 
-1. Choose **Group Study Room B**.
-2. For **tomorrow**, choose **10:00 AM** and **1 hour**, then click **Check Availability**. It should report **unavailable** due to a sample booking.
-3. Change the start time to **11:00 AM**: the adjacent time slot should be **available**.
-4. Add your name, a correctly formatted email, and booking purpose; then submit. You should see a **demo request accepted** message.
-5. Check the same room and time again: the new in-memory request will conflict, demonstrating the decline case.
-6. Reload the page to reset all demo reservations. Try the other four rooms and invalid forms as additional test cases.
+## Backend endpoints
 
-## Before submitting to GitHub
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/` and frontend page paths | Serve the existing website and assets |
+| GET | `/api/availability?room=study-b&date=YYYY-MM-DD&time=11:00&duration=60` | Validate selection and return JSON with `available` and `message`; invalid input returns HTTP 400 |
+| POST | `/bookings` | Parse URL-encoded form fields, validate them, check availability, save if available, and redirect with HTTP 303 |
+| GET | `/booking-result?id=<result-id>` | Display the confirmation or decline HTML page; unknown result IDs return HTTP 404 |
 
-**Developer contact:** Ammar Khan — aukhan6@cougarnet.uh.edu. The contact information is already populated on the Home and Contact / Help pages.
+Form field names: `studentName`, `studentEmail`, `room`, `date`, `time`, `duration`, `purpose`. Dates are YYYY-MM-DD; times are HH:MM in Houston time; durations are strings representing minutes. Room keys: `study-a`, `study-b`, `collaboration`, `meeting`, `multipurpose`. Purposes are Individual study, Group project, Club meeting, or Other academic use.
 
-1. Open the whole project folder in VS Code.
-2. Use **Source Control → Publish to GitHub → Publish to GitHub Public repository**.
-3. Copy the public repository URL and submit that link in Canvas. Confirm the repo is publicly visible in a private/incognito browser session.
-4. Continue committing updates to the **same repository** as you implement Phase 3 and Phase 4.
+Express middleware parses the request body. Validation middleware checks the selection and student data; availability middleware checks existing bookings for the room and date. The controller saves only accepted bookings. A temporary result ID is returned via redirect so refreshing the result page does not submit another POST. Personal details are not included in the result URL or returned HTML.
 
-## Phase 3 integration plan
+## Booking logic and storage
 
-`backend/app.js` is the original placeholder from the professor's starter ZIP. In Phase 3, implement Node.js + Express, accept GET and POST booking requests, and store reservations in a server-side JavaScript object (in memory, as required). Replace `checkDemoAvailability()` and the demo submission in `booking.js` with `fetch()` calls to these endpoints. The frontend already defines the booking fields and checks overlapping date/time intervals.
+`data/reservations.js` uses a JavaScript object keyed by room, each containing an array of reservations. No database, files or browser storage are used for booking data. Both the reservations and result records exist only in server memory. Page reloads do not clear them; server restarts do.
+
+The inherited demo rules allow bookings from today through 90 days ahead, from 8 AM to 8 PM Houston time, on half-hour boundaries, for 30, 60, 90 or 120 minutes. Overlap occurs when an existing booking starts before the requested end **and** the requested start is before the existing end. Adjacent bookings are permitted; different rooms or dates do not conflict. The server checks availability again on POST even if a prior GET reported it available.
+
+## Testing
+
+From `backend/`:
+
+```bash
+npm test
+npm run test:http
+```
+
+The first command tests validation, conflicts for all five rooms, adjacent slots, and controller confirmation/decline logic. The second requires Express installed and tests actual HTTP requests against a temporary server.
+
+Manual browser test after `npm start`:
+
+1. Choose Group Study Room B for tomorrow, 10 AM, 60 minutes. Check Availability should show unavailable (sample reservation).
+2. Change to 11 AM. Check Availability should show available.
+3. Enter sample name, email (e.g. test@example.com), and purpose. Submit Demo Request should open Booking Confirmed.
+4. Return to Room Booking and submit the exact same room/date/time/duration. Booking Declined should open, even without a prior availability check.
+5. Reload the booking page and check that the slot stays unavailable. Try the same time in a different room or try an adjacent slot.
+6. Try missing fields and an invalid email. The client shows validation errors; invalid requests sent directly to the server are also rejected.
+7. Restart the server and check that the new booking is cleared.
+
+Initial sample reservations (relative to server startup):
+
+| Room | Day | Time |
+| --- | --- | --- |
+| Quiet Study Room A | Tomorrow | 9:00–9:30 AM |
+| Group Study Room B | Tomorrow | 10:00–11:00 AM |
+| Collaboration Suite | In 2 days | 1:00–2:00 PM |
+| Meeting Room | Tomorrow | 2:00–3:30 PM |
+| Multipurpose Room | In 3 days | 4:00–5:00 PM |
+
+## Git and submission
+
+Continue using the same public GitHub repository from Phase 2. Make regular commits as you review, apply and test the backend, integration and documentation changes; push them to your existing remote. Verify that the public repository contains the `backend/` folder, frontend, root README, and generated package lock. Submit only the GitHub repository URL to Canvas, not the ZIP or a GitHub Pages URL.
 
 ## AI and sources
 
-The user-provided project instructions allow AI-assisted development **only when prompts appear on the References page**. The `frontend/reference.html` page transparently lists ChatGPT usage, actual student prompts, and content/media sources. Source images/video belong to their respective owners. This is an academic prototype and is not affiliated with official UH booking services.
+The project instructions permit AI assistance only when the prompts are disclosed on the References page. `frontend/reference.html` includes the Phase 2 and Phase 3 prompts and original media/source credits. The student center and booking policies are hypothetical. This is an educational prototype, not a production or official university booking service.
