@@ -9,7 +9,7 @@
     <ol class="source-list"><li><strong>University of Houston Sugar Land Campus.</strong> Campus overview and academic context. <a href="https://www.uh.edu/sugarland/" target="_blank" rel="noopener noreferrer">uh.edu/sugarland</a>.</li><li><strong>University of Houston.</strong> Photo of the Albert and Mamie George Building, used on the homepage. <a href="https://www.uh.edu/sugarland/_images/news-images/university-of-houston-at-sugar-land_news_front-of-albert-mamie-george-building-in-summer_900x600.jpg" target="_blank" rel="noopener noreferrer">View source image</a>.</li><li><strong>University of Houston Stories.</strong> Sugar Land campus photograph, used on the About page. <a href="https://stories.uh.edu/2024UHT-feel-the-peace-flow/index.html" target="_blank" rel="noopener noreferrer">View source story</a>.</li><li><strong>University of Houston.</strong> Embedded campus video from the <a href="https://www.uh.edu/sugarland/" target="_blank" rel="noopener noreferrer">official Sugar Land campus homepage</a>.</li><li><strong>Course materials.</strong> CIS 2336 Web Project FA26 specifications, professor's starter ZIP, and Ammar Khan's Phase 1 Plan &amp; Design submission.</li></ol>
     <p class="small text-muted">The student center, room names, capacities, demonstration booking hours, and sample bookings are created for this classroom project and should not be treated as real UH facility policies.</p>
   </section>
-  <section class="card card-pad references-section" aria-labelledby="prompts-heading"><h2 class="section-title" id="prompts-heading">AI Tool Use &amp; Prompts</h2><p>ChatGPT (OpenAI) assisted with reviewing the assignment, translating the approved design into HTML/CSS/JavaScript, organizing the files, and implementing and testing interactive behavior. The original prompts provided by the student are reproduced below. The long professor-provided requirements and Phase 1 PDF were supplied as reference materials.</p>
+  <section class="card card-pad references-section" aria-labelledby="prompts-heading"><h2 class="section-title" id="prompts-heading">AI Tool Use &amp; Prompts</h2><p>ChatGPT (OpenAI) assisted with reviewing the assignment, translating the approved design into HTML/CSS/JavaScript, organizing the files, implementing and testing interactive behavior, and assisting with the Phase 3 Express backend, middleware, routes, server-side validation, booking views, and developer documentation. The original prompts provided by the student are reproduced below. The long professor-provided requirements and Phase 1 PDF were supplied as reference materials.</p>
     <div class="prompt-list">
       <details class="prompt-item"><summary>Prompt 1 — Request for Phase 2 project assistance</summary><blockquote>Ive got a Web Project for my CIS 2336 class that I need assistance with. It is Phase 2 Front-end implementation of the project. I can give you the instructions given by my professor as well as what I submitted for Phase 1 Plan &amp; Design back in december which I got a 100% grade on. Using those pieces of Info, I need you to help me complete this phase 2 flawlessly. Do you have any questions Keep answers concise but detailed, no extra info is needed.</blockquote></details>
       <details class="prompt-item"><summary>Prompt 2 — Assignment specifications and Phase 2 rubric (full text supplied)</summary><blockquote>Alright first here is just an OVERALL description and specifications for the project with all overall requirements -
@@ -83,6 +83,58 @@ Multimedia Integration — 10 points
 Functionality, Interactivity, User Experience and Navigation — 20 points
 Code Quality, File Organization and Submission — 10 points</blockquote></details>
       <details class="prompt-item"><summary>Prompt 3 — Phase 1 document and starter files supplied</summary><blockquote>Attached is both the PDF of the phase 1 planning and design doc I submitted as well as the starter zip file provided by my professor.</blockquote></details>
+      <details class="prompt-item"><summary>Prompt 4 — Phase 3 request</summary><blockquote>Alright We need to complete Phase 3 of this assignment now, we previously did Phase 2 in a seperate chat within this project, Now we work on Web Project Assignment Phase 3: Backend implementation</blockquote></details>
+      <details class="prompt-item"><summary>Prompt 5 — Phase 3 rubric and instructions</summary><blockquote>Here is the phase 3 details page uploaded by my professor, as well as the rubric and descriptions about what will be graded by my prof</blockquote></details>
+      <details class="prompt-item"><summary>Prompt 6 — Overall specifications and Phase 2 ZIP</summary><blockquote>Here is 1. Overall proj descfiption and specifccations -
+
+# Web Project CIS 2336 FA26
+
+### Description
+
+Imagine that the University of Houston (UH) is planning to open a new student center on the UH Sugar Land campus. You are asked to implement a website for the new student center. This UH Sugar Land Student Center website project is designed to give students practical experience in web application development using HTML, CSS, JavaScript, and Node.js. This project focuses on creating a functional, user-friendly website incorporating basic web technologies and server-side scripting.
+
+This is an **individual project**. You have to design the project and work on it by yourself. You are the only driver of your own project. Your challenge is to come up with original designs that capture the essence of the new student center. Remember, no copying from others – make it your own!
+
+The project will be done in phases and each phase has deliverables.
+
+The website must cover all aspects of the course (HTML, CSS, JavaScript, and Node.js). The detailed objectives of the project are:
+
+- Develop a basic understanding of web application architecture.
+- Utilize HTML and CSS to structure and style a web page.
+- Implement client-side scripting with JavaScript for dynamic content.
+- Use Node.js to create server-side functionality and handle HTTP requests.
+
+### Project Specifications &amp; Requirements
+
+1.
+
+#### Front-End
+
+1. Design and implement a homepage with a navigation menu. Implement a dynamic menu display using JavaScript. Add a section titled &quot;Developer Contact&quot; that displays your name and your UH email address.
+2. Design and implement a FAQ page (5 FAQ items) that open up via collapsible.
+3. Develop a simple room booking form page (5 rooms) with validation checks for each room&#x27;s availability (will be handled by the backend later). The form should follow best practices for validating form fields.
+4. Design and implement a reference page. For this web app development project, AI tools may be used only if you display your AI prompts on this reference webpage. Your prompts help demonstrate your reasoning and development process. Copying and pasting AI-generated code without providing your prompts may be treated as improper use.
+5. The website should integrate multimedia elements like images or videos (hosted remotely and embedded—you don&#x27;t have to create the video). It should also follow best practices for User Interface design.
+
+1)
+
+#### Back-End
+
+1. Set up a basic backend service using Node.js and Express.
+2. Handle GET and POST requests processing the room booking form data (e.g., room&#x27;s availability validation, return a confirmation or decline after form submission). Booked room information is stored in a JavaScript object on the backend - not permanent.
+
+Deliverables (for details and deadlines, please refer to the particular assignment)
+
+| Deliverable | Due Date | Percent of overall project grade |
+| --- | --- | --- |
+| [Planning &amp; Design Document](https://canvas.uh.edu/courses/31930/assignments/811810 &quot;Web Project Assignment Phase 1: Plan &amp; Design&quot;) | 9/21/2026 | 10% |
+| [Implementation of Front-End (Code &amp; Developer Readme)](https://canvas.uh.edu/courses/31930/assignments/811813 &quot;Web Project Assignment Phase 2: Front-end implementation&quot;) | 11/15/2026 | 40% |
+| [Implementation of Server-Side Development (Code &amp; Developer Readme)](https://canvas.uh.edu/courses/31930/assignments/811814 &quot;Web Project Assignment Phase 3: Backend implementation&quot;) | 12/09/2026 | 40% |
+| [Front-end and backend code functioning together](https://canvas.uh.edu/courses/31930/assignments/811816 &quot;Web Project Assignment Phase 4: Final implementation&quot;) | 12/09/2026 | 10% |
+
+Each deliverable will be graded using rubrics attached to the assignment.
+
+2. Ive also attached the zip file we made when doing phase 2</blockquote></details>
     </div>
     <p class="small text-muted">AI assistance is disclosed for academic transparency in accordance with the course project policy. The submitted website is an educational prototype built from the student's Phase 1 design.</p>
   </section>

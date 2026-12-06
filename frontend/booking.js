@@ -1,10 +1,4 @@
-/* Phase 2 booking demonstration.
-   - Validates all required fields in JavaScript.
-   - Compares the selected time against sample reservations for all five rooms.
-   - Keeps new demo bookings in memory only (cleared on page reload).
-   - No network request or real booking occurs in Phase 2.
-   Phase 3 will replace checkDemoAvailability/submitDemoBooking with
-   GET/POST requests to the Express backend. */
+/* Booking form validation and server-side availability requests. */
 (() => {
   'use strict';
   const form = document.getElementById('booking-form');
@@ -32,18 +26,18 @@
   const openMinute = 8 * 60;
   const closeMinute = 20 * 60;
 
-  function localDateString(day) {
-    const year = day.getFullYear();
-    const month = String(day.getMonth() + 1).padStart(2, '0');
-    const number = String(day.getDate()).padStart(2, '0');
-    return `${year}-${month}-${number}`;
+  function campusNow() {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(new Date());
+    const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+    return { date: `${values.year}-${values.month}-${values.day}`, time: `${values.hour}:${values.minute}` };
   }
   function dayAfter(offset) {
-    // Start from noon to avoid daylight-saving transitions near midnight.
-    const day = new Date();
-    day.setHours(12, 0, 0, 0);
-    day.setDate(day.getDate() + offset);
-    return localDateString(day);
+    const day = new Date(`${campusNow().date}T12:00:00Z`);
+    day.setUTCDate(day.getUTCDate() + offset);
+    return day.toISOString().slice(0, 10);
   }
   function toMinutes(value) {
     const [hours, minutes] = value.split(':').map(Number);
@@ -100,8 +94,7 @@
       }
     }
     if (date.value && time.value && date.value === today) {
-      const requestedTime = new Date(`${date.value}T${time.value}:00`);
-      if (requestedTime <= new Date()) errors.push([time, 'Please select a future start time.']);
+      if (time.value <= campusNow().time) errors.push([time, 'Please select a future start time.']);
     }
     errors.forEach(([input, message]) => fieldError(input, message));
     if (errors.length) {
@@ -129,29 +122,14 @@
     return errors.length === 0;
   }
 
-  // Five sample reservations ensure the conflict logic is demonstrable
-  // on every room, regardless of when the evaluator opens this website.
-  const demoReservations = [
-    { room: 'study-a', date: dayAfter(1), start: 9 * 60, end: 9 * 60 + 30 },
-    { room: 'study-b', date: dayAfter(1), start: 10 * 60, end: 11 * 60 },
-    { room: 'collaboration', date: dayAfter(2), start: 13 * 60, end: 14 * 60 },
-    { room: 'meeting', date: dayAfter(1), start: 14 * 60, end: 15 * 60 + 30 },
-    { room: 'multipurpose', date: dayAfter(3), start: 16 * 60, end: 17 * 60 }
-  ];
-  function checkDemoAvailability(request) {
-    // Time intervals overlap iff existing.start < requested.end
-    // AND requested.start < existing.end. Adjacent slots are allowed.
-    return !demoReservations.some((booking) =>
-      booking.room === request.room && booking.date === request.date &&
-      booking.start < request.end && request.start < booking.end
-    );
-  }
+  // Only the server determines availability; no browser-side booking storage.
+  let requestVersion = 0;
   function showAvailability(request, available) {
     const label = `${roomNames[request.room]} on ${request.date} at ${formatTime(time.value)}`;
     if (available) {
-      showStatus(sidebar, 'success', `Available in the demo: ${label}. You can submit a sample request.`);
+      showStatus(sidebar, 'success', `Available: ${label}. You can submit your request.`);
     } else {
-      showStatus(sidebar, 'error', `Unavailable in the demo: ${label} overlaps a sample reservation. Choose another time or room.`);
+      showStatus(sidebar, 'error', `Unavailable: ${label} overlaps an existing reservation. Choose another time or room.`);
     }
   }
   function updateRoomSelection() {
@@ -173,6 +151,7 @@
   // Any edited field invalidates an earlier availability result.
   [name, email, room, date, time, duration, purpose].forEach((input) => {
     ['input', 'change'].forEach((type) => input.addEventListener(type, () => {
+      requestVersion++;
       clearFieldError(input);
       clearStatus(sidebar);
       clearStatus(formStatus);
@@ -187,34 +166,39 @@
       room.focus({ preventScroll: true });
     });
   });
-  document.getElementById('check-availability').addEventListener('click', () => {
+  document.getElementById('check-availability').addEventListener('click', async () => {
     clearStatus(formStatus);
     const request = validateSelection();
+    const version = ++requestVersion;
     if (!request) {
       showStatus(sidebar, 'neutral', 'Complete the room, date, time and duration fields to check availability.');
       return;
     }
-    showAvailability(request, checkDemoAvailability(request));
+    const query = new URLSearchParams({ room: request.room, date: request.date, time: time.value, duration: duration.value });
+    showStatus(sidebar, 'neutral', 'Checking availability…');
+    try {
+      const response = await fetch(`/api/availability?${query}`, { cache: 'no-store' });
+      const result = await response.json();
+      if (version !== requestVersion) return;
+      if (!response.ok) {
+        showStatus(sidebar, 'error', result.message || 'Unable to check availability.');
+        return;
+      }
+      showAvailability(request, result.available);
+    } catch (error) {
+      if (version === requestVersion) showStatus(sidebar, 'error', 'Cannot reach the booking server. Run the Express server and open the site from localhost:3000.');
+    }
   });
   form.addEventListener('submit', (event) => {
-    event.preventDefault();
     clearStatus(formStatus);
     const studentValid = validateStudentInfo();
     const request = validateSelection();
     if (!studentValid || !request) {
+      event.preventDefault();
       showStatus(formStatus, 'error', 'Please correct the highlighted fields and try again.');
       if (!studentValid) [name, email, purpose].find((input) => input.getAttribute('aria-invalid') === 'true')?.focus();
       return;
     }
-    const available = checkDemoAvailability(request);
-    showAvailability(request, available);
-    if (!available) {
-      showStatus(formStatus, 'error', 'Demo request declined: that room already has a sample reservation during your chosen time.');
-      return;
-    }
-    // Simulated confirmation, stored in this page's JavaScript array only.
-    demoReservations.push(request);
-    showStatus(formStatus, 'success', `Demo request accepted for ${roomNames[request.room]} on ${request.date} at ${formatTime(time.value)}. This is not a real booking. Refresh the page to reset sample reservations.`);
-    showStatus(sidebar, 'neutral', 'This time is now reserved in your current demo session only. Refresh the page to reset.');
+    // The standard HTML POST is processed by Express, which redirects to a GET result page.
   });
 })();
