@@ -1,0 +1,14 @@
+{
+  "name": "uh-sugar-land-student-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CIS 2336 student center booking server",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "test": "node --test test/booking.test.js",
+    "test:http": "node --test test/http.integration.cjs"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.21.2" }
+}
