@@ -44,8 +44,14 @@ button:disabled { cursor: not-allowed; opacity: .65; }
 .site-header { background: var(--uh-red); color: var(--white); position: relative; z-index: 10; box-shadow: 0 4px 12px rgba(55,10,22,.12); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 92px; gap: 24px; }
 .brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; text-decoration: none; color: var(--white); }
-.brand-mark { width: 47px; height: 47px; display: grid; place-items: center; border: 2px solid rgba(255,255,255,.82); border-radius: 10px; font-size: 1.3rem; font-weight: 900; letter-spacing: -.09em; }
-.brand-lines { display: grid; line-height: 1.1; }
+.brand-mark {
+  width: 47px;
+  height: 47px;
+  object-fit: contain;
+  background: white;
+  padding: 4px;
+  border-radius: 8px;
+}.brand-lines { display: grid; line-height: 1.1; }
 .brand-lines strong { font-size: 1.03rem; }
 .brand-lines span { font-size: .83rem; opacity: .93; margin-top: 3px; }
 .nav-links { display: flex; align-items: center; gap: 3px; list-style: none; padding: 0; margin: 0; }
